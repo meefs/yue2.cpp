@@ -35,7 +35,7 @@ struct Yue2Sampling {
 static bool yue2_sampling_valid(const Yue2Sampling & s, const char * stage) {
     bool ok = s.temperature >= 0.0f && s.temperature <= 5.0f && s.top_p > 0.0f && s.top_p <= 1.0f && s.top_k >= 1 &&
               s.repetition_penalty > 0.0f && s.penalty_window >= 1 && s.penalty_window <= 100 && s.min_tokens >= 0 &&
-              s.min_tokens <= s.max_tokens && s.max_tokens >= 1;
+              s.min_tokens <= s.max_tokens && s.max_tokens >= 1 && s.max_tokens <= YUE2_CONTEXT;
     if (!ok) {
         fprintf(stderr, "[Sampling] FATAL: %s preset outside the protocol bounds\n", stage);
     }

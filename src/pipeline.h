@@ -27,6 +27,7 @@
 #include "vae-enc.h"
 #include "vae.h"
 
+#include <climits>
 #include <cstdlib>
 #include <cstring>
 #include <optional>
@@ -37,6 +38,9 @@
 #define YUE2_FRAME_RATE  25
 #define YUE2_LATENT_DIM  64
 #define YUE2_HOP         1920
+
+// Longest supplied stream, 93 min: its audio as stereo 32-bit WAV fits an int
+#define YUE2_MAX_FRAMES (INT_MAX / (YUE2_HOP * 2 * (int) sizeof(float)))
 
 // VRAM and compatibility knobs. The store policy decides which half stays
 // resident; max_seq and max_batch size the cache, which the pipeline owns
@@ -95,6 +99,10 @@ static bool pipeline_parse_tokens(const std::string & csv, std::vector<int> * ou
         long   value = strtol(p, &end, 10);
         if (end == p || value < 0 || value >= YUE2_CODEC_SIZE) {
             fprintf(stderr, "[Pipeline] FATAL: semantic token outside [0, %d)\n", YUE2_CODEC_SIZE);
+            return false;
+        }
+        if (out->size() >= (size_t) YUE2_MAX_FRAMES) {
+            fprintf(stderr, "[Pipeline] FATAL: semantic stream longer than %d frames\n", YUE2_MAX_FRAMES);
             return false;
         }
         out->push_back((int) value);

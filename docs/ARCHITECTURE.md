@@ -660,7 +660,8 @@ seed, decoder, output format) can be iterated without re-rolling the
 model. A stream with no `abc` renders without a score whatever the `cot`,
 the codes of a recording from `/tokenize` among them. Written by
 `yue-synth --tokens` and `yue-tokenize`, and returned by the server as the
-JSON part paired with the audio.
+JSON part paired with the audio. At most 139810 codes, 93 minutes, a limit
+`source_tokens` shares.
 
 **`peak_clip`** (int, default `10`)
 Output normalization percentile control: the normalization peak is the
@@ -689,8 +690,9 @@ starts with; `-1` is the end of the source. Exclusive with
 Per stage sampling presets, checkpoint values by default. Bounds enforced
 on both sides: temperature in [0, 5], top-p in (0, 1], top-k at least 1,
 repetition penalty positive, penalty window in [1, 100], `min_tokens`
-between 0 and `max_tokens`, `max_tokens` at least 1. A preset outside the
-bounds is a 400 from the server and a FATAL from the CLI.
+between 0 and `max_tokens`, `max_tokens` between 1 and the 24576 tokens of
+the context. A preset outside the bounds is a 400 from the server and a
+FATAL from the CLI.
 
 ## yue-plan reference
 
